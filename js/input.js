@@ -1,13 +1,17 @@
 // 所有输入监听器只安装一次；切场景、失焦、取消触摸都会释放按键。
-export function bindInput(state, canvas, renderer, audio, placePart) {
+export function bindInput(state, canvas, renderer, audio, actions) {
+  const { placePart, findJointAt, flux, rework, notifyUnrepairable } = actions;
   const input = state.input;
   let heatPointer = null;
   let feedPointer = null;
   let placingGesture = false;
+  let toolClickGesture = false;
+  const interactive = () => state.phase === "play" || state.phase === "repair";
   function release() {
     for (const key of Object.keys(input)) input[key] = false;
     heatPointer = feedPointer = null;
     placingGesture = false;
+    toolClickGesture = false;
   }
   function position(event) {
     const rect = canvas.getBoundingClientRect();
@@ -19,7 +23,7 @@ export function bindInput(state, canvas, renderer, audio, placePart) {
   }
   canvas.addEventListener("pointermove", position);
   canvas.addEventListener("pointerdown", (event) => {
-    if (state.phase !== "play") return;
+    if (!interactive()) return;
     position(event);
     audio.init();
     canvas.focus({ preventScroll: true });
@@ -27,6 +31,25 @@ export function bindInput(state, canvas, renderer, audio, placePart) {
       event.preventDefault();
       placingGesture = true;
       placePart(renderer.localPoint(state.mouse.x, state.mouse.y));
+      return;
+    }
+    const isPrimary = event.pointerType !== "mouse" || event.button === 0;
+    const hit = findJointAt(renderer.localPoint(state.mouse.x, state.mouse.y));
+    if (isPrimary && state.tool === "flux") {
+      event.preventDefault();
+      toolClickGesture = true;
+      if (hit) flux(hit.id);
+      return;
+    }
+    if (
+      isPrimary &&
+      state.phase === "repair" &&
+      state.tool === "iron" &&
+      hit?.settled
+    ) {
+      event.preventDefault();
+      toolClickGesture = true;
+      if (!rework(hit.id) && hit.damage >= 2) notifyUnrepairable?.();
       return;
     }
     if (event.pointerType !== "mouse") event.preventDefault();
@@ -38,7 +61,14 @@ export function bindInput(state, canvas, renderer, audio, placePart) {
   });
   canvas.addEventListener("mousedown", (event) => {
     event.preventDefault();
-    if (state.phase !== "play" || state.placing || placingGesture) return;
+    if (
+      !interactive() ||
+      state.placing ||
+      placingGesture ||
+      toolClickGesture ||
+      state.tool === "flux"
+    )
+      return;
     if (event.button === 0) input.left = true;
     if (event.button === 2) input.right = true;
   });
@@ -46,6 +76,7 @@ export function bindInput(state, canvas, renderer, audio, placePart) {
     if (event.button === 0) input.left = false;
     if (event.button === 2) input.right = false;
     placingGesture = false;
+    toolClickGesture = false;
   });
   window.addEventListener("pointerup", (event) => {
     if (event.pointerType === "mouse") {
@@ -60,7 +91,10 @@ export function bindInput(state, canvas, renderer, audio, placePart) {
       input.touchFeed = false;
       feedPointer = null;
     }
-    if (event.pointerType !== "mouse") placingGesture = false;
+    if (event.pointerType !== "mouse") {
+      placingGesture = false;
+      toolClickGesture = false;
+    }
   });
   window.addEventListener("pointercancel", release);
   canvas.addEventListener("lostpointercapture", (event) => {
@@ -76,7 +110,7 @@ export function bindInput(state, canvas, renderer, audio, placePart) {
   window.addEventListener("keydown", (event) => {
     if (
       event.code === "Space" &&
-      state.phase === "play" &&
+      interactive() &&
       !state.placing &&
       !/BUTTON|INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)
     ) {
@@ -115,8 +149,7 @@ export function bindInput(state, canvas, renderer, audio, placePart) {
     const button = document.getElementById(id);
     button.addEventListener("pointerdown", (event) => {
       event.preventDefault();
-      if (state.phase !== "play" || state.placing || !state.joints.length)
-        return;
+      if (!interactive() || state.placing || !state.joints.length) return;
       audio.init();
       button.setPointerCapture(event.pointerId);
       if (!state.mouse.visible) {

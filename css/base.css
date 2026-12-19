@@ -1,0 +1,61 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  font-size: 13px;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+}
+button:hover {
+  filter: brightness(1.2);
+}
+canvas:focus {
+  outline: none;
+}
+canvas:focus-visible {
+  outline: 1px solid #46563b;
+  outline-offset: -2px;
+}
+/* 第二阶段：课程、检验与自由实验，共用第一阶段工作台的材质和色彩。 */
+[hidden] {
+  display: none !important;
+}
+button:disabled {
+  cursor: default;
+}
+button:disabled:hover {
+  filter: none;
+}
+.outline-button,
+.primary-button,
+.small-button {
+  border-radius: 5px;
+  padding: 11px 18px;
+  border: 1px solid #4e5c42;
+  background: #20291d;
+  color: var(--text);
+}
+.primary-button {
+  background: var(--green);
+  color: #1b2819;
+  border-color: var(--green);
+}
+.primary-button:disabled {
+  opacity: 0.4;
+}
+.small-button {
+  background: transparent;
+  padding: 7px 10px;
+  font-size: 11px;
+}

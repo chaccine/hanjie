@@ -20,7 +20,7 @@ async (page) => {
   const shot = async (target, name) => {
     await target.waitForTimeout(300);
     await target.screenshot({
-      path: `/workspace/hanjie/shots/phase2/${name}.png`,
+      path: `tests/e2e/screenshots/phase2-${name}.png`,
       fullPage: true,
     });
   };

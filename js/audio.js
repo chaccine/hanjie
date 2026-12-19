@@ -153,11 +153,19 @@ export class WorkshopAudio {
   update(state, dt) {
     if (!this.context) return;
     const j = state.active;
+    const interactive = state.phase === "play" || state.phase === "repair";
     const heating =
-      state.phase === "play" && (state.input.left || state.input.touchHeat);
+      interactive &&
+      state.tool !== "flux" &&
+      (state.input.left || state.input.touchHeat);
+    const wicking = state.tool === "wick" && heating && j && j.temp >= 230;
     const feeding =
-      state.input.right || state.input.space || state.input.touchFeed;
-    const contact = heating && j && !j.settled ? j.id : null;
+      state.tool === "iron" &&
+      (state.input.right || state.input.space || state.input.touchFeed);
+    const contact =
+      heating && j && (state.tool === "wick" ? j.damage < 2 : !j.settled)
+        ? j.id
+        : null;
     if (contact !== null && contact !== this.lastContact) {
       this.tone(2300, 0.06, 0.025);
       this.tone(3710, 0.035, 0.009);
@@ -166,18 +174,18 @@ export class WorkshopAudio {
     const intensity = contact !== null ? clamp((j.temp - 150) / 270, 0, 1) : 0;
     const t = this.context.currentTime;
     this.hiss.gain.gain.setTargetAtTime(
-      intensity * (feeding ? 0.06 : 0.012),
+      intensity * (wicking ? 0.048 : feeding ? 0.06 : 0.012),
       t,
       0.08,
     );
     this.hiss.filter.frequency.setTargetAtTime(
-      800 + (j?.temp || 25) * 4,
+      wicking ? 2200 + (j?.temp || 25) * 3 : 800 + (j?.temp || 25) * 4,
       t,
       0.08,
     );
     this.pulseCooldown -= dt;
     if (this.pulseCooldown <= 0 && intensity > 0.3) {
-      this.crackle(intensity * (feeding ? 2 : 0.6));
+      this.crackle(intensity * (wicking ? 1.4 : feeding ? 2 : 0.6));
       this.pulseCooldown = 0.06 + Math.random() * 0.23;
     }
     const motorOn =

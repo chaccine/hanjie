@@ -1,0 +1,307 @@
+dialog {
+  color: var(--text);
+  background: radial-gradient(at 50% 0, #2d3e29, #141e18 70%);
+  border: 1px solid #77875e;
+  border-radius: 12px;
+  width: 510px;
+  max-width: 90vw;
+  padding: 35px;
+  text-align: center;
+  box-shadow: 0 30px 150px #000;
+}
+dialog::backdrop {
+  background: #040a07bb;
+  backdrop-filter: blur(7px);
+}
+.summary-symbol {
+  font-size: 48px;
+  color: var(--orange);
+}
+dialog h2 {
+  font-size: 23px;
+  font-weight: 500;
+  letter-spacing: 2px;
+}
+#summary-copy {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.summary-stats {
+  display: flex;
+  justify-content: space-around;
+  margin: 30px 0;
+}
+.summary-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.summary-stats strong {
+  font-family: monospace;
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--green);
+}
+.summary-stats span {
+  font-size: 10px;
+  color: var(--muted);
+}
+#result-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  text-align: left;
+  font-size: 11px;
+  margin-bottom: 25px;
+}
+#result-list div {
+  padding: 9px;
+  background: #ffffff05;
+  display: flex;
+  justify-content: space-between;
+}
+#restart {
+  background: var(--green);
+  color: #1b2819;
+  border: 0;
+  border-radius: 4px;
+  width: 100%;
+  padding: 14px;
+}
+#power-dialog {
+  width: 730px;
+  padding: 32px 40px;
+  max-height: 90svh;
+  overflow: auto;
+}
+#power-dialog h2 {
+  font-size: 24px;
+}
+#power-caption {
+  color: var(--muted);
+  font-size: 12px;
+}
+.power-devices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin: 30px 0 25px;
+}
+.test-device {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 6px 18px;
+  border: 1px solid #3e5035;
+  background: #111b14;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.test-device strong {
+  margin-top: 20px;
+  font-weight: 500;
+}
+.test-device > span {
+  font-size: 10px;
+  color: #7d9071;
+  margin-top: 7px;
+}
+.test-bulb {
+  width: 40px;
+  height: 49px;
+  border-radius: 25px 25px 9px 9px;
+  background: radial-gradient(at 30% 25%, #b98564, #681f16 45%, #30130d);
+  border: 1px solid #8f4832;
+  border-bottom: 6px solid #9a4c32;
+}
+.powered .test-bulb {
+  background: radial-gradient(
+    at 35% 30%,
+    #ffffcc,
+    #ffc26d 20%,
+    #f36b32 65%,
+    #c4341a
+  );
+  box-shadow:
+    0 0 30px #ff9c4e9c,
+    0 0 55px #ff56214d;
+}
+.dim.powered .test-bulb {
+  opacity: 0.7;
+}
+.test-speaker {
+  height: 49px;
+  width: 57px;
+  border: 5px solid #59684b;
+  border-radius: 50%;
+  background: repeating-linear-gradient(0deg, #131b14 0 4px, #33432d 5px 7px);
+  color: #798568;
+  font-size: 32px;
+  line-height: 36px;
+}
+.powered .test-speaker {
+  animation: speaker 0.2s alternate infinite;
+  color: #dcdf9e;
+  border-color: #b3c689;
+}
+.motor-shell {
+  width: 55px;
+  height: 49px;
+  border-radius: 50%;
+  background: linear-gradient(130deg, #899782, #2a392a);
+  border: 3px solid #9da58d;
+}
+.motor-blades {
+  display: block;
+  font-style: normal;
+  font-size: 42px;
+  line-height: 43px;
+  color: #d7ddc4;
+}
+.powered .motor-blades {
+  animation: spin 0.55s linear infinite;
+}
+.fault {
+  border-color: #81503b;
+}
+.fault > span {
+  color: #df9c7e;
+}
+.flicker .test-bulb {
+  animation: flicker 0.38s steps(2) infinite;
+}
+.smoking:after {
+  content: "";
+  position: absolute;
+  left: 35%;
+  top: 30px;
+  width: 40px;
+  height: 50px;
+  background: radial-gradient(ellipse, #b19e6f66, transparent 70%);
+  filter: blur(5px);
+  animation: smoke 1.8s infinite;
+  pointer-events: none;
+}
+.power-track {
+  height: 3px;
+  background: #35422e;
+  margin-bottom: 18px;
+}
+.power-track i {
+  display: block;
+  height: 100%;
+  background: var(--green);
+  transition: width 0.1s linear;
+}
+.failed .power-track i {
+  background: #e58c65;
+}
+#power-reasons {
+  max-height: 150px;
+  overflow: auto;
+  text-align: left;
+  color: #e5ac85;
+  font-size: 11px;
+}
+#power-reasons p {
+  padding: 8px 12px;
+  margin: 6px 0;
+  background: #925a2014;
+  border-left: 2px solid #b87c4d;
+}
+#view-result {
+  width: 100%;
+  margin-top: 15px;
+}
+#summary {
+  width: 650px;
+  max-height: 90svh;
+  overflow: auto;
+}
+#result-stars {
+  letter-spacing: 10px;
+  font-size: 39px;
+}
+#score-breakdown {
+  font-size: 11px;
+  color: #b6c39f;
+  border-block: 1px solid #3b4932;
+  padding: 14px 0;
+  margin: 0 0 20px;
+  line-height: 1.8;
+}
+#result-list {
+  max-height: 220px;
+  overflow: auto;
+}
+.result-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+#restart {
+  width: auto;
+  background: #222e1e;
+  color: #dbe8c2;
+  border: 1px solid #6e8454;
+  padding: 12px 20px;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes speaker {
+  to {
+    transform: scale(1.045);
+  }
+}
+@keyframes smoke {
+  to {
+    transform: translate(12px, -60px) scale(2);
+    opacity: 0;
+  }
+}
+@keyframes flicker {
+  50% {
+    background: #ff9247;
+    box-shadow: 0 0 20px #ff7831;
+  }
+}
+dialog:focus-visible {
+  outline: none;
+}
+
+/* 通电失败对话框排障清单与返修入口 */
+#power-dialog .repair-panel {
+  text-align: left;
+  margin: 12px 0 0;
+}
+#power-dialog #fault-list {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  max-height: 155px;
+  overflow: auto;
+}
+#power-dialog .fault-item {
+  width: 100%;
+}
+.power-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+#power-dialog #view-result {
+  flex: 1;
+  width: auto;
+  margin-top: 0;
+}
+#repair-entry {
+  flex: 1;
+  background: #332718;
+  border-color: #c88d4f;
+  color: #ffd89b;
+}

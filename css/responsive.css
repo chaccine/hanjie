@@ -1,0 +1,716 @@
+@media (min-height: 850px) {
+  .workbench {
+    min-height: 710px;
+  }
+  .thermometer {
+    height: 360px;
+  }
+  .ideal-label {
+    top: 82px;
+  }
+  .component-card {
+    height: 105px;
+  }
+  .guide > div {
+    margin-top: 26px;
+  }
+}
+@media (max-width: 1180px) {
+  .topbar {
+    gap: 20px;
+    margin: 0 20px;
+  }
+  .brand {
+    min-width: 180px;
+  }
+  .brand h1 {
+    font-size: 23px;
+  }
+  .brand-icon {
+    display: none;
+  }
+  .level {
+    padding-left: 20px;
+  }
+  .top-progress {
+    width: 110px;
+  }
+  .workbench {
+    margin: 0 20px;
+    gap: 15px;
+    grid-template-columns: 140px minmax(0, 1fr) 190px;
+  }
+  .component-card {
+    gap: 5px;
+    padding: 7px;
+  }
+  .component-art {
+    width: 52px;
+  }
+  .quality-meter {
+    display: none;
+  }
+  .ideal-label {
+    left: 75px;
+    font-size: 8px;
+  }
+  .ideal-label b {
+    font-size: 9px;
+  }
+  footer {
+    margin: 0 20px;
+  }
+  .stage-label {
+    left: 18px;
+  }
+  .board-caption {
+    left: 18px;
+  }
+  .reset-button span {
+    display: none;
+  }
+}
+@media (max-width: 850px) {
+  .topbar {
+    height: 85px;
+    gap: 18px;
+  }
+  .brand {
+    min-width: 150px;
+  }
+  .brand p {
+    font-size: 8px;
+  }
+  .level,
+  .combo,
+  .top-progress {
+    display: none;
+  }
+  .stat {
+    min-width: 48px;
+  }
+  .stat strong {
+    font-size: 20px;
+  }
+  .icon-button {
+    margin-left: auto;
+  }
+  .workbench {
+    grid-template-columns: 105px minmax(0, 1fr);
+    gap: 12px;
+    min-height: 620px;
+  }
+  .right-panel {
+    display: none;
+  }
+  .temperature-number strong {
+    font-size: 37px;
+  }
+  .panel-heading {
+    font-size: 11px;
+  }
+  .panel-heading .small {
+    display: none;
+  }
+  .ideal-label {
+    left: 44px;
+    top: 68px;
+    padding: 2px;
+  }
+  .temp-ticks {
+    left: 40px;
+  }
+  .ideal-label b {
+    font-size: 8px;
+  }
+  .station-note {
+    line-height: 1.9;
+  }
+  .temp-legend {
+    font-size: 8px;
+  }
+  .stage-label {
+    font-size: 9px;
+  }
+  .hint {
+    padding: 10px;
+    bottom: 135px;
+    gap: 8px;
+  }
+  .hint strong {
+    font-size: 11px;
+  }
+  .hint p {
+    font-size: 9px;
+  }
+  .quality-panel {
+    left: 18px;
+    right: 18px;
+    gap: 14px;
+  }
+  .quality-copy > strong {
+    font-size: 21px;
+  }
+  .footer-note {
+    display: none;
+  }
+  footer {
+    justify-content: center;
+  }
+  .controls {
+    gap: 15px;
+  }
+}
+@media (pointer: coarse) {
+  .touch-controls {
+    display: flex;
+    position: absolute;
+    bottom: 13px;
+    left: 0;
+    right: 0;
+    justify-content: center;
+    gap: 10px;
+  }
+  .quality-panel {
+    bottom: 80px;
+  }
+  .hint {
+    bottom: 188px;
+  }
+  .controls {
+    display: none;
+  }
+  footer:before {
+    content: "拖动屏幕移动烙铁 · 用双指配合加热与送锡";
+    font-size: 10px;
+  }
+}
+@media (max-width: 520px) {
+  .topbar {
+    margin: 0 12px;
+    gap: 13px;
+    height: 78px;
+  }
+  .brand {
+    min-width: 125px;
+  }
+  .brand h1 {
+    font-size: 20px;
+  }
+  .brand p {
+    letter-spacing: 3px;
+  }
+  .stat {
+    min-width: 42px;
+  }
+  .stat strong {
+    font-size: 17px;
+  }
+  .icon-button {
+    width: 30px;
+    height: 30px;
+  }
+  .reset-button {
+    padding: 0 7px;
+    height: 30px;
+  }
+  .workbench {
+    margin: 0 10px;
+    grid-template-columns: 70px 1fr;
+    gap: 8px;
+    min-height: 660px;
+  }
+  .left-panel {
+    padding-top: 23px;
+  }
+  .temperature-number strong {
+    font-size: 30px;
+  }
+  .temperature-caption {
+    font-size: 8px;
+    line-height: 1.6;
+  }
+  .temperature-number > span {
+    font-size: 12px;
+  }
+  .thermometer {
+    margin-left: 0;
+    height: 270px;
+  }
+  .thermo-tube {
+    width: 23px;
+    left: 4px;
+  }
+  .temp-ticks {
+    left: 30px;
+    font-size: 8px;
+  }
+  .temp-ticks span:before {
+    width: 4px;
+    margin-right: 4px;
+  }
+  .ideal-label {
+    top: 63px;
+    left: 29px;
+    font-size: 7px;
+  }
+  .ideal-label b {
+    font-size: 7px;
+    letter-spacing: -0.5px;
+  }
+  .temp-legend {
+    line-height: 1.6;
+  }
+  .station-note {
+    font-size: 8px;
+  }
+  .stage-label {
+    left: 12px;
+    font-size: 8px;
+    gap: 6px;
+  }
+  .board-caption {
+    top: 55px;
+    left: 12px;
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+  .hint {
+    left: 10px;
+    right: 10px;
+    transform: none;
+    white-space: normal;
+  }
+  .hint-index {
+    flex-shrink: 0;
+  }
+  .quality-panel {
+    left: 12px;
+    right: 12px;
+    gap: 12px;
+  }
+  .quality-ring {
+    width: 57px;
+    height: 57px;
+  }
+  .quality-copy .eyebrow {
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+  .quality-copy > strong {
+    font-size: 19px;
+  }
+  .quality-copy p {
+    font-size: 8px;
+  }
+  .touch-controls button {
+    padding: 12px 15px;
+    font-size: 11px;
+  }
+  footer {
+    height: 45px;
+    margin: 0 10px;
+  }
+  .controls {
+    gap: 7px;
+    font-size: 8px;
+  }
+  kbd {
+    padding: 3px;
+    font-size: 8px;
+  }
+}
+@media (min-width: 851px) {
+  .component-card {
+    height: 88px;
+  }
+  .guide {
+    margin-top: 22px;
+    padding-top: 18px;
+  }
+  .guide > div {
+    margin-top: 18px;
+  }
+  .tip {
+    margin-top: 20px;
+    padding: 10px;
+  }
+}
+@media (min-width: 851px) and (max-height: 800px) {
+  .topbar {
+    height: 88px;
+  }
+  .workbench {
+    min-height: calc(100svh - 136px);
+  }
+  footer {
+    height: 48px;
+  }
+  .left-panel,
+  .right-panel {
+    padding-top: 20px;
+  }
+  .temperature-number {
+    margin-top: 17px;
+  }
+  .temperature-number strong {
+    font-size: 38px;
+  }
+  .thermometer {
+    height: 235px;
+    margin-top: 20px;
+  }
+  .ideal-label {
+    top: 50px;
+  }
+  .temp-legend {
+    margin-top: 17px;
+  }
+  .station-note {
+    margin-top: 20px;
+    padding-top: 15px;
+  }
+  .component-card {
+    height: 74px;
+    margin-bottom: 10px;
+  }
+  .panel-subtitle {
+    margin: 10px 0 16px;
+  }
+  .guide {
+    margin-top: 16px;
+    padding-top: 16px;
+  }
+  .guide > div {
+    margin-top: 14px;
+  }
+  .tip {
+    display: none;
+  }
+  .stage-label {
+    top: 23px;
+  }
+  .board-caption {
+    top: 52px;
+  }
+  .quality-panel {
+    bottom: 19px;
+    padding-top: 14px;
+  }
+  .quality-ring {
+    width: 62px;
+    height: 62px;
+  }
+  .hint {
+    bottom: 113px;
+  }
+}
+@media (min-width: 851px) and (max-height: 800px) {
+  .workbench {
+    min-height: calc(100svh - 187px);
+  }
+}
+@media (max-width: 1180px) {
+  .topbar {
+    gap: 14px;
+  }
+  .topbar .brand {
+    min-width: 160px;
+  }
+  .topbar .level {
+    padding-left: 14px;
+  }
+  .selection-screen {
+    padding: 0 26px;
+  }
+  .hero-board {
+    margin-right: 25px;
+  }
+  .level-card {
+    padding: 16px;
+  }
+  .card-category {
+    font-size: 9px;
+  }
+  .session-bar {
+    padding-inline: 20px;
+  }
+}
+@media (max-width: 850px) {
+  .topbar .brand {
+    min-width: 135px;
+  }
+  .selection-hero {
+    padding: 28px 0;
+  }
+  .hero-board {
+    width: 220px;
+    height: 145px;
+    margin-right: 12px;
+  }
+  .hero-chip {
+    inset: 35px 55px;
+  }
+  .level-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .session-bar {
+    align-items: flex-start;
+  }
+  .audio-controls {
+    flex-direction: column;
+    gap: 5px;
+  }
+  .session-bar p {
+    font-size: 10px;
+  }
+  .sandbox-tools {
+    padding: 10px 20px;
+  }
+  .selection-header .edition {
+    display: none;
+  }
+  .selection-header button {
+    margin-left: auto;
+  }
+}
+@media (max-width: 520px) {
+  .selection-screen {
+    padding: 0 18px;
+  }
+  .selection-header {
+    padding: 22px 0;
+    gap: 10px;
+  }
+  .selection-header .brand {
+    min-width: 150px;
+  }
+  .selection-header button {
+    padding: 10px;
+    font-size: 11px;
+  }
+  .selection-hero {
+    padding: 25px 0 16px;
+  }
+  .selection-hero h2 {
+    font-size: 30px;
+    letter-spacing: 2px;
+  }
+  .selection-hero .eyebrow {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+  .hero-board {
+    display: none;
+  }
+  .curriculum-heading h3 span {
+    display: none;
+  }
+  .curriculum-heading h3 {
+    font-size: 14px;
+  }
+  #saved-progress {
+    font-size: 10px;
+  }
+  .level-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .level-card {
+    min-height: 170px;
+  }
+  .selection-footer {
+    font-size: 9px;
+  }
+  .topbar {
+    gap: 8px;
+  }
+  .topbar .brand {
+    min-width: 115px;
+  }
+  .topbar .brand h1 {
+    font-size: 19px;
+  }
+  .topbar .stat {
+    min-width: 35px;
+  }
+  .topbar .reset-button {
+    font-size: 10px;
+  }
+  .session-bar {
+    padding: 9px 12px;
+    gap: 8px;
+  }
+  .session-bar p {
+    flex: 1;
+  }
+  .audio-controls .small-button {
+    padding: 5px;
+    font-size: 9px;
+  }
+  .sandbox-tools {
+    padding: 10px;
+    gap: 8px;
+  }
+  .sandbox-tools button {
+    padding: 8px;
+    font-size: 10px;
+  }
+  .sandbox-tools select {
+    width: 108px;
+  }
+  .sandbox-tools label {
+    font-size: 10px;
+  }
+  #sandbox-message {
+    width: 100%;
+    font-size: 10px;
+  }
+  #power-dialog {
+    padding: 23px 18px;
+  }
+  #power-dialog h2 {
+    font-size: 19px;
+    letter-spacing: 0;
+  }
+  .power-devices {
+    gap: 8px;
+    margin: 24px 0 18px;
+  }
+  .test-device strong {
+    font-size: 12px;
+  }
+  .test-device > span {
+    font-size: 8px;
+  }
+  #summary {
+    padding: 25px 18px;
+  }
+  #summary h2 {
+    font-size: 19px;
+    letter-spacing: 0;
+  }
+  #result-list {
+    grid-template-columns: 1fr;
+  }
+  .summary-stats strong {
+    font-size: 23px;
+  }
+  .result-actions {
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .level-card {
+    transition: none;
+  }
+  .flicker .test-bulb {
+    animation-duration: 1.5s;
+  }
+}
+
+/* 触屏能力在页面启动时固定，混合输入与截图时不依赖瞬时 pointer 媒体值。 */
+.touch-device .touch-controls {
+  display: flex;
+  position: absolute;
+  bottom: 13px;
+  left: 0;
+  right: 0;
+  justify-content: center;
+  gap: 10px;
+  z-index: 2;
+}
+.touch-device .quality-panel {
+  bottom: 80px;
+}
+.touch-device .hint {
+  bottom: 188px;
+}
+.touch-device .controls {
+  display: none;
+}
+.touch-device footer:before {
+  content: "拖动屏幕移动烙铁 · 用双指配合加热与送锡";
+  font-size: 10px;
+}
+.touch-device .selection-footer:before {
+  content: none;
+}
+
+/* 工具栏与返修面板双端适配 */
+@media (max-width: 1180px) {
+  .tool-bar {
+    padding: 8px 20px;
+  }
+  #workshop-repair-slot {
+    padding: 0 20px;
+  }
+}
+@media (max-width: 850px) {
+  .tool-bar {
+    gap: 8px 12px;
+    padding: 8px 16px;
+  }
+  #workshop-repair-slot {
+    padding: 0 16px;
+  }
+  .tool-button {
+    padding: 6px 10px;
+  }
+}
+@media (max-width: 520px) {
+  .tool-bar {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .tool-group {
+    gap: 4px;
+  }
+  .tool-button {
+    padding: 6px 9px;
+    font-size: 10px;
+  }
+  .temp-control {
+    font-size: 10px;
+    gap: 5px;
+    margin-left: auto;
+  }
+  #temp-select {
+    padding: 4px 6px;
+    font-size: 10px;
+  }
+  #repair-done {
+    width: 100%;
+    margin-left: 0;
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+  #workshop-repair-slot {
+    padding: 0 10px;
+  }
+  .app.repair-mode #timer {
+    font-size: 13px;
+    line-height: 22px;
+  }
+  .repair-panel {
+    padding: 8px 10px;
+  }
+  #fault-list {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    max-height: 118px;
+  }
+  .fault-item {
+    width: 100%;
+  }
+  .power-actions {
+    flex-direction: column;
+    gap: 8px;
+  }
+  #power-dialog .repair-panel {
+    padding: 8px 10px;
+  }
+  #power-dialog #fault-list {
+    max-height: 135px;
+  }
+}

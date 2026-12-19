@@ -2,7 +2,17 @@ import { LEVELS, TYPES, makePart, makeJoints } from "./levels.js";
 import { stepPhysics, COLORS } from "./physics.js";
 import { stepParticles } from "./particles.js";
 import { inspectBoard } from "./scoring.js";
-import { loadProgress, saveProgress } from "./storage.js";
+import { loadProgress, saveProgress, loadSettings, saveSettings } from "./storage.js";
+import {
+  setIronTemp as applyIronTemp,
+  setTool as applyTool,
+  applyFlux,
+  stepWick,
+  canRework,
+  beginRework,
+  enterRepair as enterRepairState,
+  finishRepair as finishRepairState,
+} from "./repair.js";
 import { WorkshopAudio } from "./audio.js";
 import { createRenderer } from "./render.js";
 import { bindInput } from "./input.js";
@@ -13,7 +23,14 @@ document.documentElement.classList.toggle(
   "touch-device",
   navigator.maxTouchPoints > 0,
 );
+const savedSettings = loadSettings();
 const canvas = document.getElementById("game");
+const freshRepair = () => ({
+  active: false,
+  attempts: 0,
+  usedWick: false,
+  usedFlux: false,
+});
 const state = {
   phase: "select",
   mode: "campaign",
@@ -43,11 +60,125 @@ const state = {
   placing: null,
   powerTime: 0,
   powerStage: 0,
+  powerRuns: 0,
   result: null,
+  tool: savedSettings.tool,
+  ironTemp: savedSettings.ironTemp,
+  repair: freshRepair(),
+  highlightedJoint: null,
 };
 const audio = new WorkshopAudio();
 const renderer = createRenderer(state, canvas);
-const release = bindInput(state, canvas, renderer, audio, placePart);
+function persistSettings() {
+  saveSettings({ ironTemp: state.ironTemp, tool: state.tool });
+}
+function findJointAt(point) {
+  let active = null;
+  let distance = Infinity;
+  for (const joint of state.joints) {
+    const d = Math.hypot(joint.x - point.x, joint.y - point.y);
+    const radius = joint.small ? 14 : Math.max(26, 14 / renderer.scale);
+    if (d < radius && d < distance) {
+      active = joint;
+      distance = d;
+    }
+  }
+  return active;
+}
+function setTool(tool) {
+  if (!applyTool(state, tool)) return false;
+  release();
+  persistSettings();
+  ui.syncTools();
+  updateHUD(state);
+  return true;
+}
+function setIronTemp(temp) {
+  if (!applyIronTemp(state, temp)) return false;
+  persistSettings();
+  renderer.buildBoard();
+  ui.syncTools();
+  updateHUD(state);
+  return true;
+}
+function flux(id) {
+  if (!applyFlux(state, id)) return false;
+  const j = state.joints.find((item) => item.id === id);
+  if (j) {
+    state.lastJoint = j;
+    audio.tone?.(660, 0.08, 0.025);
+    state.popups.push({
+      x: j.x,
+      y: j.y - 36,
+      text: "已涂助焊剂",
+      color: "#ebd98b",
+      life: 1.8,
+    });
+  }
+  updateHUD(state);
+  return true;
+}
+function rework(id) {
+  if (!beginRework(state, id)) return false;
+  const j = state.joints.find((item) => item.id === id);
+  state.highlightedJoint = id;
+  if (j) {
+    state.lastJoint = j;
+    audio.tone?.(520, 0.09, 0.03);
+    state.popups.push({
+      x: j.x,
+      y: j.y - 40,
+      text: "开始返修",
+      color: "#f6b661",
+      life: 1.8,
+    });
+  }
+  ui.syncRepair();
+  updateHUD(state);
+  return true;
+}
+function enterRepair() {
+  if (!enterRepairState(state)) return false;
+  release();
+  audio.stop();
+  ui.closeDialogs();
+  const firstFault = state.result?.faults?.find(
+    (f) => f.jointId !== null && f.severity === "error",
+  ) || state.result?.faults?.find((f) => f.jointId !== null);
+  state.highlightedJoint = firstFault ? firstFault.jointId : null;
+  state.lastJoint =
+    state.highlightedJoint !== null
+      ? state.joints.find((j) => j.id === state.highlightedJoint) || null
+      : null;
+  ui.syncTools();
+  ui.syncRepair();
+  updateHUD(state);
+  renderer.render();
+  return true;
+}
+function finishRepair() {
+  if (!finishRepairState(state)) {
+    if (state.phase === "repair") ui.notifyRepairIncomplete();
+    return false;
+  }
+  release();
+  audio.stop();
+  state.active = null;
+  state.highlightedJoint = null;
+  ui.syncTools();
+  ui.syncRepair();
+  ui.showPower();
+  updateHUD(state);
+  renderer.render();
+  return true;
+}
+const release = bindInput(state, canvas, renderer, audio, {
+  placePart,
+  findJointAt,
+  flux,
+  rework,
+  notifyUnrepairable: () => ui.notifyUnrepairable(),
+});
 const ui = createUI(
   state,
   {
@@ -58,6 +189,12 @@ const ui = createUI(
     clear: clearSandbox,
     release,
     result: showResult,
+    setTool,
+    setIronTemp,
+    enterRepair,
+    finishRepair,
+    canRework,
+    render: () => renderer.render(),
   },
   audio,
 );
@@ -85,9 +222,14 @@ function resetBoard(parts) {
     placing: null,
     powerTime: 0,
     powerStage: 0,
+    powerRuns: 0,
     result: null,
+    repair: freshRepair(),
+    highlightedJoint: null,
   });
   ui.showWorkshop();
+  ui.syncTools();
+  ui.syncRepair();
   renderer.resize();
 }
 
@@ -115,6 +257,8 @@ function menu() {
   audio.stop();
   state.phase = "select";
   state.placing = null;
+  state.highlightedJoint = null;
+  ui.syncRepair();
   ui.showSelection();
 }
 function clearSandbox() {
@@ -194,6 +338,7 @@ function settle(joint) {
     color: COLORS[joint.quality],
     life: 2.8,
   });
+  if (state.phase === "repair") ui.syncRepair();
 }
 
 function beginPower(timedOut = false) {
@@ -201,9 +346,12 @@ function beginPower(timedOut = false) {
   audio.stop();
   state.phase = "power";
   state.active = null;
+  state.powerRuns = 1;
   state.result = inspectBoard(state, timedOut);
   state.powerTime = 0;
   state.powerStage = 0;
+  state.highlightedJoint = null;
+  ui.syncTools();
   ui.showPower();
 }
 function recordResult() {
@@ -227,23 +375,22 @@ function showResult() {
 function tick(dt) {
   state.sceneTime += dt;
   state.shake = Math.max(0, state.shake - dt * 4);
-  if (state.phase === "play") {
+  if (state.phase === "play" || state.phase === "repair") {
     state.active = null;
     if (state.mouse.visible && !state.placing) {
-      const point = renderer.localPoint(state.mouse.x, state.mouse.y);
-      let distance = Infinity;
-      for (const joint of state.joints) {
-        const d = Math.hypot(joint.x - point.x, joint.y - point.y);
-        const radius = joint.small ? 14 : Math.max(26, 14 / renderer.scale);
-        if (d < radius && d < distance) {
-          state.active = joint;
-          distance = d;
-        }
-      }
+      state.active = findJointAt(
+        renderer.localPoint(state.mouse.x, state.mouse.y),
+      );
     }
-    if (state.started && state.mode !== "sandbox") state.elapsed += dt;
+    if (
+      state.phase === "play" &&
+      state.started &&
+      state.mode !== "sandbox"
+    )
+      state.elapsed += dt;
+    stepWick(state, dt);
     stepPhysics(state, dt, settle);
-    if (state.mode !== "sandbox") {
+    if (state.phase === "play" && state.mode !== "sandbox") {
       if (state.level.limit && state.elapsed >= state.level.limit)
         beginPower(true);
       else if (state.joints.length && state.joints.every((j) => j.settled))
@@ -309,6 +456,10 @@ window.__game = {
         active: state.active?.id ?? null,
         parts: state.parts,
         powerTime: state.powerTime,
+        tool: state.tool,
+        ironTemp: state.ironTemp,
+        repair: state.repair,
+        powerRuns: state.powerRuns,
       }),
     ),
   getJointPosition: (id) => {
@@ -322,9 +473,15 @@ window.__game = {
   reset: retry,
   sandbox,
   menu,
+  setTool,
+  setIronTemp,
+  rework,
+  enterRepair,
+  finishRepair,
+  flux,
   input: ({ joint, heat = false, feed = false }) => {
     release();
-    if (state.phase !== "play") return;
+    if (state.phase !== "play" && state.phase !== "repair") return;
     const j = state.joints[joint];
     if (j) state.mouse = { ...renderer.boardPoint(j.x, j.y), visible: true };
     else state.mouse.visible = false;
@@ -339,6 +496,7 @@ window.__game = {
       tick(Math.min(0.01, remaining));
     updateHUD(state);
     if (state.phase === "power") ui.power();
+    if (state.phase === "repair") ui.syncRepair();
     renderer.render();
   },
   resume: () => {

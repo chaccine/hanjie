@@ -25,7 +25,7 @@
             <p>专注每一个连接</p>
           </div>
         </div>
-        <span class="edition">工作室手册 / 第二章</span
+        <span class="edition">工作室手册 / 焊接课程</span
         ><button id="sandbox-entry" class="outline-button">自由沙盒 ↗</button>
       </header>
       <div class="selection-hero">
@@ -115,6 +115,31 @@
         ><span id="sandbox-message" role="status"
           >选择元件后，点击板上空白处放置。</span
         >
+      </div>
+      <div id="tool-bar" class="tool-bar" role="toolbar" aria-label="焊接工具与温控">
+        <div class="tool-group" role="group" aria-label="工具">
+          <button id="tool-iron" class="tool-button active" aria-pressed="true" data-tool="iron">烙铁</button
+          ><button id="tool-wick" class="tool-button" aria-pressed="false" data-tool="wick">吸锡带</button
+          ><button id="tool-flux" class="tool-button" aria-pressed="false" data-tool="flux">助焊剂</button>
+        </div>
+        <label class="temp-control"
+          >烙铁温度
+          <select id="temp-select" aria-label="烙铁温度">
+            <option value="320">320°C</option>
+            <option value="350">350°C</option>
+            <option value="380">380°C</option>
+            <option value="415" selected>415°C</option>
+          </select></label
+        ><button id="repair-done" class="outline-button" hidden>完成返修，重新通电</button>
+      </div>
+      <div id="workshop-repair-slot">
+        <aside id="repair-panel" class="repair-panel" aria-label="排障与返修" hidden>
+          <div class="repair-panel-header">
+            <h3>排障清单</h3>
+            <span id="repair-status" class="repair-status"></span>
+          </div>
+          <ul id="fault-list"></ul>
+        </aside>
       </div>
       <main class="workbench">
         <aside class="left-panel">
@@ -257,9 +282,13 @@
       </div>
       <div class="power-track"><i id="power-progress"></i></div>
       <div id="power-reasons" role="status"></div>
-      <button id="view-result" class="primary-button" disabled>
-        测试进行中…
-      </button>
+      <div id="power-repair-slot"></div>
+      <div class="power-actions">
+        <button id="repair-entry" class="outline-button" hidden>进入返修</button>
+        <button id="view-result" class="primary-button" disabled>
+          测试进行中…
+        </button>
+      </div>
     </dialog>
     <dialog id="summary" aria-labelledby="result-title">
       <span id="result-stars" class="summary-symbol">★★★</span>

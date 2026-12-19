@@ -54,6 +54,9 @@ export function updateHUD(state) {
     $("timer").textContent = "自由";
     $("score").textContent = "—";
     $("combo").textContent = "—";
+  } else if (state.phase === "repair") {
+    $("timer").textContent = "返修中";
+    $("timer").classList.remove("urgent");
   } else if (state.level.limit) {
     $("timer").textContent = formatTime(
       Math.max(0, state.level.limit - elapsed),
@@ -72,13 +75,64 @@ export function updateHUD(state) {
     hint = "移入烙铁，按住左键加热至 300°C",
     index = "01",
     color = "#bddb86";
-  if (j) {
+  const tool = state.tool ?? "iron";
+  if (tool === "flux") {
+    title = "涂抹助焊剂";
+    hint = "点击焊点涂抹松香助焊剂，提升润湿速度并抑制氧化";
+    index = "F";
+    if (j) {
+      const pct = Math.round((j.flux ?? 0) * 100);
+      quality = pct > 0 ? `助焊剂 ${pct}%` : "待涂助焊剂";
+      detail =
+        pct > 0
+          ? "已形成淡黄色保护膜，可切换烙铁或吸锡带"
+          : "点击该焊点涂助焊剂，抑制氧化并帮助润湿";
+      color = "#ebd98b";
+    }
+  } else if (tool === "wick") {
+    title = "吸锡带去锡";
+    hint = "将铜编织带对准焊点，按住左键加热至 230°C 以上即可吸锡";
+    index = "W";
+    if (j) {
+      if (j.damage >= 2) {
+        quality = "不可返修";
+        detail = "焊盘已彻底烧损，无法吸锡返修，请重新开始本关";
+        color = colors["过热"];
+      } else if ((left || touchHeat) && j.temp >= 230) {
+        quality = "正在吸锡";
+        detail = `当前锡量 ${percent}% · 降至合适范围后松手冷却`;
+        color = "#e5a96b";
+      } else if (left || touchHeat) {
+        quality = "编织带预热";
+        detail = "达到 230°C 后开始吸走多余焊锡，解除连锡";
+        color = "#e5b87c";
+      } else {
+        quality = j.bridge ? "连锡待吸" : `余锡 ${percent}%`;
+        detail = "按住左键加热吸走多余焊锡，再冷却结算";
+        color = j.bridge ? "#f48663" : "#e5a96b";
+      }
+    }
+  } else if (j) {
     if (j.settled) {
       quality = j.quality;
-      detail = `+${j.points} 分 · ${j.bridge ? "连锡短路，注意控制锡量" : j.quality === "完美" ? "银亮内凹，连接可靠" : j.quality === "良好" ? "连接完成，继续保持" : j.quality === "冷焊" ? "润湿不足，下次充分加热" : j.quality === "锡过多" ? "锡量偏多，下次及时停止" : "焊盘受损，下次提早移开"}`;
-      title = "焊点已结算";
-      hint = "移向下一个亮圈，继续练习";
-      index = "✓";
+      if (state.phase === "repair") {
+        if (j.damage >= 2) {
+          detail = "焊盘彻底烧损，无法返修，请重新开始本关";
+          title = "该焊点不可返修";
+          hint = "点击「重新开始」重做本关";
+          index = "!";
+        } else {
+          detail = `${j.bridge ? "连锡短路 · " : ""}点击焊点可开始返修补焊`;
+          title = "选择需要返修的焊点";
+          hint = "点击焊点重新加热补焊，或先用助焊剂 / 吸锡带处理";
+          index = "R";
+        }
+      } else {
+        detail = `+${j.points} 分 · ${j.bridge ? "连锡短路，注意控制锡量" : j.quality === "完美" ? "银亮内凹，连接可靠" : j.quality === "良好" ? "连接完成，继续保持" : j.quality === "冷焊" ? "润湿不足，下次充分加热" : j.quality === "锡过多" ? "锡量偏多，下次及时停止" : "焊盘受损，下次提早移开"}`;
+        title = "焊点已结算";
+        hint = "移向下一个亮圈，继续练习";
+        index = "✓";
+      }
       color = colors[j.quality];
     } else if (j.damage >= 1 || j.temp > 390) {
       quality = "过热";
@@ -111,7 +165,7 @@ export function updateHUD(state) {
     } else if (j.temp >= 300) {
       quality = j.tin > 0.05 ? "正在润湿" : "温度正好";
       detail =
-        j.tin > 0.05 ? "焊锡正沿引脚攀升" : "保持左键，同时按住右键或空格";
+        j.tin > 0.05 ? "焊锡正沿引脚攀升" : "保持按住左键，同时按右键或空格送锡";
       title = "保持加热，少量送锡";
       hint = "锡量到 70–100% 时，松开所有按键";
       index = "02";
@@ -125,7 +179,7 @@ export function updateHUD(state) {
       quality = "预热中";
       detail =
         right || space || touchFeed
-          ? "温度不足，锡丝顶住未熔化"
+          ? "温度不足，锡丝未熔化"
           : "热量正在传入焊盘与引脚";
       title = "继续按住左键加热";
       hint = "达到 300°C 后，再按右键或空格送锡";

@@ -4,8 +4,18 @@ import { formatTime, updateHUD } from "./hud.js";
 import { storageUnavailable } from "./storage.js";
 const $ = (id) => document.getElementById(id);
 
+const FAULT_LABELS = {
+  incomplete: "未完成",
+  bridge: "连锡",
+  overheat: "过热",
+  cold: "冷焊",
+  excess: "锡过多",
+  timeout: "超时",
+};
+
 // 一次绑定入口事件，换板仅替换内容，不叠加监听器。
 export function createUI(state, actions, audio) {
+  let faultListKey = "";
   $("level-grid").addEventListener("click", (event) => {
     const card = event.target.closest("[data-level]");
     if (card && !card.disabled) actions.start(Number(card.dataset.level));
@@ -19,6 +29,35 @@ export function createUI(state, actions, audio) {
   $("view-result").onclick = () => {
     if (state.powerTime >= 4.5) actions.result();
   };
+  for (const id of ["tool-iron", "tool-wick", "tool-flux"]) {
+    const btn = $(id);
+    if (btn) btn.onclick = () => actions.setTool(btn.dataset.tool);
+  }
+  $("temp-select").onchange = (event) => {
+    actions.setIronTemp(Number(event.target.value));
+  };
+  $("repair-entry").onclick = () => actions.enterRepair();
+  $("repair-done").onclick = () => actions.finishRepair();
+  $("fault-list").addEventListener("click", (event) => {
+    const item = event.target.closest("[data-joint-id]");
+    if (!item) return;
+    const raw = item.dataset.jointId;
+    const id = raw === "" ? null : Number(raw);
+    state.highlightedJoint = Number.isInteger(id) ? id : null;
+    if (state.highlightedJoint !== null) {
+      const joint = state.joints.find((j) => j.id === state.highlightedJoint);
+      if (joint) state.lastJoint = joint;
+    }
+    for (const btn of $("fault-list").querySelectorAll(".fault-btn")) {
+      const active =
+        btn.dataset.jointId !== "" &&
+        Number(btn.dataset.jointId) === state.highlightedJoint;
+      btn.classList.toggle("selected", active);
+      if (active) btn.setAttribute("aria-current", "true");
+      else btn.removeAttribute("aria-current");
+    }
+    actions.render?.();
+  });
   for (const id of ["summary", "power-dialog"])
     $(id).addEventListener("cancel", (event) => event.preventDefault());
   $("part-type").replaceChildren(
@@ -89,6 +128,140 @@ export function createUI(state, actions, audio) {
         return card;
       }),
     );
+  }
+
+  function syncTools() {
+    const tool = state.tool ?? "iron";
+    for (const id of ["tool-iron", "tool-wick", "tool-flux"]) {
+      const btn = $(id);
+      if (!btn) continue;
+      const active = btn.dataset.tool === tool;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    }
+    $("temp-select").value = String(state.ironTemp ?? 415);
+    const inRepair = state.phase === "repair";
+    $("repair-done").hidden = !inRepair;
+    $("workshop").classList.toggle("repair-mode", inRepair);
+  }
+
+  function faultStatusOf(fault) {
+    if (fault.jointId === null) return { text: "", cls: "" };
+    const j = state.joints.find((item) => item.id === fault.jointId);
+    if (!j) return { text: "", cls: "" };
+    if (state.phase === "repair") {
+      if (!j.settled) return { text: "返修中", cls: "" };
+      if (j.damage >= 2) return { text: "不可返修", cls: "unrepairable" };
+      const stillBad =
+        j.bridge ||
+        j.quality === "过热" ||
+        j.quality === "冷焊" ||
+        (fault.code === "excess" && j.quality === "锡过多");
+      if (!stillBad) return { text: "已修复", cls: "resolved" };
+      return {
+        text: actions.canRework(j) ? "待返修" : "不可返修",
+        cls: actions.canRework(j) ? "" : "unrepairable",
+      };
+    }
+    if (j.damage >= 2) return { text: "不可返修", cls: "unrepairable" };
+    return { text: "点击定位", cls: "" };
+  }
+
+  function syncRepair() {
+    const panel = $("repair-panel");
+    const r = state.result;
+    const faults = r?.faults ?? [];
+    const showInPower =
+      state.phase === "power" &&
+      state.powerTime >= 4.5 &&
+      !r?.success &&
+      faults.length > 0;
+    const showInRepair = state.phase === "repair";
+    if (!showInPower && !showInRepair) {
+      panel.hidden = true;
+      faultListKey = "";
+      return;
+    }
+    const slot = showInPower
+      ? $("power-repair-slot")
+      : $("workshop-repair-slot");
+    if (panel.parentElement !== slot) slot.appendChild(panel);
+    panel.hidden = false;
+    const statusEl = $("repair-status");
+    statusEl.classList.remove("warn");
+    if (showInRepair) {
+      const pending = state.joints.filter((j) => !j.settled).length;
+      const attempts = state.repair?.attempts ?? 0;
+      statusEl.textContent = pending
+        ? `仍有 ${pending} 个焊点待冷却结算`
+        : `返修次数 ${attempts} · 点击故障点可高亮定位`;
+    } else {
+      statusEl.textContent = `共 ${faults.length} 项排障建议`;
+    }
+    const key = JSON.stringify([
+      state.phase,
+      state.highlightedJoint,
+      faults.map((f) => [
+        f.jointId,
+        f.code,
+        f.severity,
+        f.name,
+        f.hint,
+        faultStatusOf(f).text,
+      ]),
+    ]);
+    if (key === faultListKey) return;
+    faultListKey = key;
+    $("fault-list").replaceChildren(
+      ...faults.map((fault) => {
+        const li = document.createElement("li");
+        li.className = "fault-item";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const st = faultStatusOf(fault);
+        const isSelected =
+          fault.jointId !== null && fault.jointId === state.highlightedJoint;
+        btn.className = `fault-btn severity-${fault.severity || "error"} ${st.cls} ${isSelected ? "selected" : ""}`;
+        btn.dataset.jointId =
+          fault.jointId === null ? "" : String(fault.jointId);
+        if (isSelected) btn.setAttribute("aria-current", "true");
+        const badge = document.createElement("span");
+        badge.className = "fault-badge";
+        badge.textContent = FAULT_LABELS[fault.code] || fault.code;
+        const body = document.createElement("span");
+        body.className = "fault-body";
+        const title = document.createElement("span");
+        title.className = "fault-title";
+        title.textContent = fault.name;
+        const hint = document.createElement("span");
+        hint.className = "fault-hint";
+        hint.textContent = fault.hint || "";
+        body.append(title, hint);
+        btn.append(badge, body);
+        if (st.text) {
+          const stSpan = document.createElement("span");
+          stSpan.className = "fault-state";
+          stSpan.textContent = st.text;
+          btn.appendChild(stSpan);
+        }
+        li.appendChild(btn);
+        return li;
+      }),
+    );
+  }
+
+  function notifyRepairIncomplete() {
+    const statusEl = $("repair-status");
+    statusEl.textContent = "仍有未结算焊点，请等待冷却结算后再通电";
+    statusEl.classList.add("warn");
+    $("hint-title").textContent = "还有焊点未冷却结算";
+    $("hint-text").textContent = "松开加热与送锡，等待温度降到 180°C 以下";
+  }
+
+  function notifyUnrepairable() {
+    const statusEl = $("repair-status");
+    statusEl.textContent = "该焊盘已彻底烧损（不可返修），请重新开始本关";
+    statusEl.classList.add("warn");
   }
 
   function closeDialogs() {
@@ -168,7 +341,7 @@ export function createUI(state, actions, audio) {
     $("power-caption").textContent = complete
       ? r.success
         ? "指示灯亮起 · 蜂鸣器响应 · 电机正常转动"
-        : "已切断异常供电，请检查下列连接。"
+        : "已切断异常供电，请对照排障清单检查连接。"
       : "低压供电已接入 · 请稍候";
     $("power-progress").style.width = `${Math.min(100, (t / 4.5) * 100)}%`;
     ["led", "buzzer", "motor"].forEach((name, i) => {
@@ -194,6 +367,8 @@ export function createUI(state, actions, audio) {
     );
     $("view-result").disabled = !complete;
     $("view-result").textContent = complete ? "查看结算 →" : "测试进行中…";
+    $("repair-entry").hidden = !(complete && !r.success && !r.timedOut);
+    syncRepair();
   }
 
   function showPower() {
@@ -203,6 +378,7 @@ export function createUI(state, actions, audio) {
 
   function showResult() {
     closeDialogs();
+    syncRepair();
     const r = state.result;
     $("result-stars").textContent =
       "★".repeat(r.stars) + "☆".repeat(3 - r.stars);
@@ -212,13 +388,15 @@ export function createUI(state, actions, audio) {
         : "电路已就绪，继续下一次连接。"
       : "找到问题，再焊一次。";
     $("summary-copy").textContent =
-      `${state.level.name} · 最高连续完美 ${state.maxCombo} 次。${r.success ? "本关已通过，最佳成绩已保存。" : "通电未通过，本次为 0 星，重试后可解锁下一关。"}${storageUnavailable() ? "浏览器无法保存进度，本次进度仅在当前页面有效。" : ""}`;
+      `${state.level.name} · 最高连续完美 ${state.maxCombo} 次。${r.success ? "本关已通过，最佳成绩已保存。" : "通电未通过，本次为 0 星，重试通过后可解锁下一关。"}${storageUnavailable() ? "浏览器无法保存进度，本次进度仅在当前页面有效。" : ""}`;
     $("final-score").textContent = r.total;
     $("final-perfect").textContent =
       `${state.joints.filter((j) => j.quality === "完美").length} / ${state.joints.length}`;
     $("final-time").textContent = formatTime(state.elapsed);
+    const penaltyText =
+      r.repairPenalty > 0 ? `　－　返修扣分 ${r.repairPenalty}` : "";
     $("score-breakdown").textContent =
-      `焊点质量 ${r.quality}/70　＋　速度 ${r.speed}/20　＋　连击 ${r.combo}/10${r.success ? "" : "　· 通电失败：0 星"}`;
+      `焊点质量 ${r.quality}/70　＋　速度 ${r.speed}/20　＋　连击 ${r.combo}/10${penaltyText}${r.success ? "" : "　· 通电失败：0 星"}`;
     $("result-list").replaceChildren(
       ...state.joints.map((j) => {
         const div = document.createElement("div");
@@ -236,6 +414,7 @@ export function createUI(state, actions, audio) {
   }
 
   syncAudio();
+  syncTools();
   return {
     showSelection,
     showWorkshop,
@@ -244,5 +423,9 @@ export function createUI(state, actions, audio) {
     showResult,
     tray,
     closeDialogs,
+    syncTools,
+    syncRepair,
+    notifyRepairIncomplete,
+    notifyUnrepairable,
   };
 }
